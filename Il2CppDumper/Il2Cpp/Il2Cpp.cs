@@ -58,14 +58,14 @@ namespace Il2CppDumper
                     pCodeRegistration = MapVATR<Il2CppCodeRegistration>(codeRegistration);
                     if (Version == 31)
                     {
-                        if (pCodeRegistration.genericMethodPointersCount > limit)
+                        // v31.0 (Unity 2021.3.40+, Unity 2022.3.0-32) drops unresolvedInstance/StaticCallPointers
+                        // and is already handled by the struct's Version attributes.
+                        // v31.1 (Unity 2022.3.33+) restores them; detect via out-of-range count
+                        // and shift back so the struct (which still omits them) reads correctly.
+                        if (pCodeRegistration.genericMethodPointersCount > limit
+                            && pCodeRegistration.reversePInvokeWrapperCount > limit)
                         {
                             codeRegistration -= PointerSize * 2;
-                        }
-                        else
-                        {
-                            Version = 29;
-                            Console.WriteLine($"Change il2cpp version to: {Version}");
                         }
                     }
                     if (Version == 29)

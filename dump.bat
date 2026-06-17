@@ -1,0 +1,1 @@
+%~dp0Il2CppDumper/bin/Debug/net8.0/Il2CppDumper.exe "C:\Users\Benson\Desktop\BlueArchive-Hack\GameAssembly.dll" "C:\Users\Benson\Desktop\BlueArchive-Hack\BlueArchive_Data\il2cpp_data\Metadata\global-metadata.dat" .\output

@@ -47,9 +47,13 @@ namespace Il2CppDumper
         public ulong unresolvedVirtualCallCount; //29.1 unresolvedIndirectCallCount;
         [Version(Min = 22)]
         public ulong unresolvedVirtualCallPointers;
-        [Version(Min = 29.1)]
+        // v31.0 (Unity 2021.3.40+ backport or Unity 2022.3.0-32) drops these.
+        // They come back in v31.1 (Unity 2022.3.33+). Mirror Cpp2IL's logic.
+        [Version(Min = 29.1, Max = 30.99)]
+        [Version(Min = 31.2)]
         public ulong unresolvedInstanceCallPointers;
-        [Version(Min = 29.1)]
+        [Version(Min = 29.1, Max = 30.99)]
+        [Version(Min = 31.2)]
         public ulong unresolvedStaticCallPointers;
         [Version(Min = 23)]
         public ulong interopDataCount;

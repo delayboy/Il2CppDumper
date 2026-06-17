@@ -1,3 +1,19 @@
+# 修复v31.0版本的il2cpp的Il2CppCodeRegistration结构体的对齐失败问题
+
+> 帮看一下问题，我的donet项目编译完后运行dump.bat来导出Unity符号，结果报错了，我用人写的工具可以正常dump，因此可以判断Unity二进制文件并没有被混淆的情况，原始文件是干净的，应该是代码问题，看看如何修改
+
+## 修复完成
+
+**Bug 根因：** Blue Archive Steam 用 Unity 2021.3.56f2（= il2cpp v31.0，不是 v31.1）。v31.0 的 `Il2CppCodeRegistration` **不包含** `unresolvedInstanceCallPointers` 和 `unresolvedStaticCallPointers`（Cpp2IL 源码确认：`[Version(Min = 29.1f, Max=31f)]`），但 Il2CppDumper 的 `[Version(Min = 29.1)]` 让 v31 也读了这两个字段，导致整个结构体偏移 16 字节，`invokerPointersCount` 读到垃圾值，触发 `OverflowException`。
+
+**修复 1** — [Il2CppDumper/Il2Cpp/Il2CppClass.cs:50-57](vscode-webview://0g33afsh4vtoocm85eirbmsl04vmiqc3j79oi84bsaqlno69l5ur/Il2CppDumper/Il2Cpp/Il2CppClass.cs#L50-L57)：把这两个字段的版本注解改成 `[Version(Min = 29.1, Max = 30.99)] [Version(Min = 31.2)]`，让 v31.0 自动跳过它们（v31.1 留待以后支持）。
+
+**修复 2** — [Il2CppDumper/Il2Cpp/Il2Cpp.cs:59-69](vscode-webview://0g33afsh4vtoocm85eirbmsl04vmiqc3j79oi84bsaqlno69l5ur/Il2CppDumper/Il2Cpp/Il2Cpp.cs#L59-L69)：移除原 heuristic 中"看到 `genericMethodPointersCount > limit` 就回退 16 字节"的错误逻辑——Blue Archive 真的就是有 50 万+ 个泛型方法指针。现在只在两个 count 都越界（明显对齐失败）时才回退。
+
+**验证：** dump.bat 跑完，输出 109 个 DLL（含 30MB 的 `BlueArchive.dll`）、`dump.cs`、`script.json`，全部生成在 `Il2CppDumper/bin/Debug/net8.0/` 下（注意：`.\output` 目录需先创建，否则 Program.cs 会回退到 exe 所在目录）。
+
+Memory 也已记录（[[bluearchive-il2cpp-version]]、[[cpp2il-reference-project]]），下次遇到类似版本差异问题可以直接对照
+
 # Il2CppDumper
 
 [![Build status](https://ci.appveyor.com/api/projects/status/anhqw33vcpmp8ofa?svg=true)](https://ci.appveyor.com/project/Perfare/il2cppdumper/branch/master/artifacts)
